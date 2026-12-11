@@ -84,7 +84,7 @@ if (CMAKE_MASTER_PROJECT AND NOT CMAKE_SKIP_INSTALL_RULES)
     if(COMMAND xpExternPackage)
       xpExternPackage(TARGETS_FILE ${PROJECT_NAME}Targets NO_EXPORT
         LIBRARIES ${PROJECT_NAME}
-        BASE v${PROJECT_VERSION} XPDIFF "patch"
+        BASE 2025.11.30 XPDIFF "patch"
         WEB "https://zeromq.org/" UPSTREAM "github.com/zeromq/azmq"
         DESC "provides Boost Asio style bindings for ZeroMQ"
         LICENSE "[BSL-1.0](https://github.com/zeromq/azmq/blob/master/LICENSE-BOOST_1_0 'Boost Software License 1.0')"
