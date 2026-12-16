@@ -18,6 +18,7 @@
 #include <thread>
 #include <iostream>
 #include <future>
+#include <atomic>
 
 #define CATCH_CONFIG_MAIN
 #include <catch2/catch.hpp>
@@ -49,11 +50,13 @@ TEST_CASE( "Async Send/Receive", "[actor]" ) {
         }};
 
         boost::asio::io_context io;
+        std::atomic<int> completions{0};
         auto s = azmq::actor::spawn(io, [&](azmq::socket & ss) {
             ss.async_receive(rcv_bufs, [&](boost::system::error_code const& ec, size_t bytes_transferred) {
                 ecb = ec;
                 btb_promise.set_value(bytes_transferred);
-                io.stop();
+                if (++completions == 2)
+                    io.stop();
             });
             ss.get_io_context().run();
         });
@@ -61,6 +64,8 @@ TEST_CASE( "Async Send/Receive", "[actor]" ) {
         s.async_send(snd_bufs, [&] (boost::system::error_code const& ec, size_t bytes_transferred) {
             ecc = ec;
             btc_promise.set_value(bytes_transferred);
+            if (++completions == 2)
+                io.stop();
         });
 
         auto work = boost::asio::make_work_guard(io);
